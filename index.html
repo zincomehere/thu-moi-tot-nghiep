@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HỒ SƠ VỤ ÁN ĐẶC BIỆT - Giấy Triệu Tập Tốt Nghiệp</title>
+    
+    <!-- Google Fonts: Special Elite (Typewriter), Caveat (Handwriting), Playfair Display (Formal Title) -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Playfair+Display:ital,wght@0,700;1,700&family=Special+Elite&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti Library for RSVP Yes -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        :root {
+            --wood-dark: #1b0f07;
+            --wood-light: #2c1a0e;
+            --manila-bg: #e3c49a;
+            --manila-border: #cba372;
+            --paper-bg: #f9f3e9;
+            --stamp-red: #d32f2f;
+            --stamp-green: #2e7d32;
+            --police-yellow: #ffd700;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--wood-dark);
+            color: #333;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 20px 10px;
+        }
+
+        /* Ambient Wood Texture Background */
+        .wooden-desk {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 50% 50%, rgba(0,0,0,0.1) 20%, rgba(0,0,0,0.95) 100%),
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.015) 0%, transparent 50%),
+                repeating-linear-gradient(90deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 30px),
+                repeating-linear-gradient(0deg, var(--wood-light) 0px, var(--wood-light) 4px, var(--wood-dark) 4px, var(--wood-dark) 8px);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Coffee Stain SVG overlay */
+        .ambient-details {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        /* View Containers */
+        .view-panel {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 1200px;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==========================================
+           EDITOR VIEW (POLICE INTERROGATION ROOM)
+           ========================================== */
+        .editor-container {
+            background: rgba(20, 16, 12, 0.95);
+            border: 3px solid #3e2d1f;
+            border-radius: 12px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9);
+            width: 100%;
+            max-width: 850px;
+            padding: 35px;
+            color: #dcd1c4;
+            font-family: 'Courier New', Courier, monospace;
+            border-top: 10px solid #a32a2a;
+            position: relative;
+        }
+
+        .editor-container::before {
+            content: "PHÒNG HỒ SƠ CẢNH SÁT - SỞ TỐT NGHIỆP TRUNG ƯƠNG";
+            position: absolute;
+            top: -24px;
+            left: 20px;
+            background: #a32a2a;
+            color: white;
+            font-family: 'Special Elite', monospace;
+            font-size: 11px;
+            padding: 4px 12px;
+            border-radius: 4px 4px 0 0;
+            letter-spacing: 1.5px;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.5);
+        }
+
+        .editor-title {
+            font-family: 'Special Elite', monospace;
+            text-align: center;
+            font-size: 1.8rem;
+            color: #f3e8dc;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 2px dashed #4a3828;
+            padding-bottom: 15px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .editor-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .editor-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            display: flex;
+            flex-col: column;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #c9bdae;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-control {
+            background: #120d09;
+            border: 1px solid #4a3726;
+            color: #f7ede2;
+            padding: 10px 12px;
+            font-size: 14px;
+            font-family: inherit;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #a32a2a;
+            box-shadow: 0 0 8px rgba(163, 42, 42, 0.4);
+            background: #16100b;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .photo-select-container {
+            grid-column: 1 / -1;
+            background: #18120c;
+            border: 1px dashed #4e3927;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .photo-select-title {
+            font-size: 12px;
+            font-weight: bold;
+            color: #e4d7c5;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .photo-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .photo-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .photo-box {
+            background: #0f0a07;
+            border: 1px solid #332519;
+            padding: 10px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .photo-box select {
+            width: 100%;
+            margin-bottom: 8px;
+            background: #1c140d;
+            color: #dcd1c4;
+            border: 1px solid #4a3726;
+            padding: 6px;
+            border-radius: 3px;
+        }
+
+        .photo-preview {
+            width: 100%;
+            height: 90px;
+            border: 1px solid #22180f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #050302;
+            overflow: hidden;
+            border-radius: 3px;
+        }
+
+        .photo-preview svg {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .action-area {
+            grid-column: 1 / -1;
+            text-align: center;
+            margin-top: 25px;
+            border-top: 2px dashed #4a3828;
+            padding-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-police {
+            background: #a32a2a;
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-family: 'Special Elite', monospace;
+            font-size: 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.5);
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 1px solid #c23838;
+        }
+
+        .btn-police:hover {
+            background: #b93333;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.6);
+        }
+
+        .btn-police:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+        }
+
+        .btn-secondary {
+            background: #2b2118;
+            border: 1px solid #4a3726;
+            color: #c9bdae;
+        }
+
+        .btn-secondary:hover {
+            background: #372a1f;
+            color: #f3e8dc;
+            border-color: #634b36;
+        }
+
+        .link-output-box {
+            width: 100%;
+            background: #110c08;
+            border: 1px solid #37271a;
+            padding: 15px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .link-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .link-input {
+            flex: 1;
+            background: #090604;
+            border: 1px solid #4a3726;
+            color: #10b981;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 12px;
+            border-radius: 4px;
+            text-overflow: ellipsis;
+        }
+
+        .btn-copy {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-copy:hover {
+            background: #2563eb;
+        }
+
+        /* ==========================================
+           INVITATION VIEW (THE DOSSIER EXPERIENCE)
+           ========================================== */
+        .perspective-wrapper {
+            perspective: 1500px;
+            width: 100%;
+            max-width: 480px;
+            height: 720px;
+            max-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: auto;
+        }
+
+        @media (max-width: 480px) {
+            .perspective-wrapper {
+                height: 580px;
+                max-height: 80vh;
+            }
+            .polaroid {
+                width: 110px;
+                padding: 6px 6px 18px 6px;
+            }
+            .polaroid-img-box {
+                height: 80px;
+            }
+            .polaroid-caption {
+                font-size: 11px;
+            }
+            .polaroid-1 {
+                left: -15px;
+                top: 40px;
+                transform: rotate(-8deg) scale(0.9);
+            }
+            .polaroid-2 {
+                right: -15px;
+                top: 100px;
+                transform: rotate(6deg) scale(0.9);
+            }
+            /* Mobile - slide out and fade significantly when folder is opened to avoid overlapping text */
+            .dossier-card.folder-opened .polaroid-1 {
+                transform: translate3d(-35px, -65px, 0) rotate(-15deg) scale(0.75);
+                opacity: 0.35;
+            }
+            .dossier-card.folder-opened .polaroid-2 {
+                transform: translate3d(35px, 180px, 0) rotate(12deg) scale(0.75);
+                opacity: 0.35;
+            }
+            .dossier-card.folder-opened .polaroid-1:hover {
+                transform: translate3d(-35px, -65px, 0) scale(1.05) rotate(0deg) !important;
+                opacity: 1 !important;
+            }
+            .dossier-card.folder-opened .polaroid-2:hover {
+                transform: translate3d(35px, 180px, 0) scale(1.05) rotate(0deg) !important;
+                opacity: 1 !important;
+            }
+            .cover-badge h1 {
+                font-size: 18px;
+            }
+            .red-stamp-cover {
+                margin-top: 40px;
+                font-size: 16px;
+                padding: 8px 16px;
+            }
+            .swipe-hint {
+                bottom: 40px;
+                font-size: 11px;
+            }
+            .zoomed-polaroid .polaroid-img-box {
+                height: 200px;
+            }
+        }
+
+        /* Heavy Dossier Drop Animation */
+        @keyframes dossierDrop {
+            0% {
+                transform: translateY(-150vh) rotate(-25deg) scale(1.4);
+                box-shadow: 0 80px 100px rgba(0,0,0,0.8);
+                opacity: 0;
+            }
+            55% {
+                transform: translateY(5vh) rotate(5deg) scale(1.05);
+                box-shadow: 0 10px 15px rgba(0,0,0,0.4);
+                opacity: 1;
+            }
+            75% {
+                transform: translateY(-2vh) rotate(-2deg) scale(0.98);
+                box-shadow: 0 40px 50px rgba(0,0,0,0.7);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(0) rotate(1deg) scale(1);
+                box-shadow: 0 25px 45px rgba(0, 0, 0, 0.65);
+                opacity: 1;
+            }
+        }
+
+        .dossier-card {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            z-index: 10;
+            opacity: 0;
+        }
+
+        .dossier-card.animate-drop {
+            animation: dossierDrop 0.9s cubic-bezier(0.2, 0.8, 0.4, 1.05) forwards;
+        }
+
+        /* Folder Front Cover styling */
+        .folder-cover {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--manila-bg);
+            border: 2px solid var(--manila-border);
+            border-radius: 8px 12px 12px 8px;
+            box-shadow: 
+                inset 10px 0 20px rgba(0,0,0,0.15),
+                inset -5px -5px 15px rgba(0,0,0,0.1),
+                inset 5px 5px 15px rgba(255,255,255,0.25);
+            transform-origin: left center;
+            transition: transform 1.3s cubic-bezier(0.4, 0, 0.1, 1), opacity 0.8s ease;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 20px;
+            cursor: pointer;
+            backface-visibility: hidden;
+        }
+
+        .folder-cover::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 15px;
+            height: 100%;
+            background: rgba(0,0,0,0.15);
+            border-radius: 8px 0 0 8px;
+            box-shadow: inset -3px 0 5px rgba(0,0,0,0.2);
+        }
+
+        .folder-open {
+            transform: rotateY(-115deg);
+            pointer-events: none;
+            opacity: 0.1; /* Fade slightly so it doesn't clip badly */
+        }
+
+        /* Vintage Manila Cover Details */
+        .cover-badge {
+            margin-top: 20px;
+            font-family: 'Special Elite', monospace;
+            border: 3px double #3a2e21;
+            padding: 10px 25px;
+            text-align: center;
+            color: #3a2e21;
+            background: rgba(255, 255, 255, 0.15);
+            transform: rotate(-1deg);
+            width: 90%;
+        }
+
+        .cover-badge h1 {
+            font-size: 24px;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin-bottom: 5px;
+        }
+
+        .cover-badge p {
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .red-stamp-cover {
+            margin-top: 60px;
+            border: 4px dashed var(--stamp-red);
+            color: var(--stamp-red);
+            font-family: 'Special Elite', monospace;
+            font-size: 20px;
+            font-weight: bold;
+            padding: 12px 25px;
+            text-transform: uppercase;
+            transform: rotate(-8deg);
+            mix-blend-mode: multiply;
+            opacity: 0.85;
+            text-align: center;
+            line-height: 1.3;
+            letter-spacing: 1.5px;
+            box-shadow: 0 0 5px rgba(211, 47, 47, 0.1);
+        }
+
+        .red-stamp-cover .sub-text {
+            font-size: 13px;
+            display: block;
+            margin-top: 4px;
+            border-top: 1px solid var(--stamp-red);
+            padding-top: 4px;
+        }
+
+        /* Blinking Swipe indicator */
+        .swipe-hint {
+            position: absolute;
+            bottom: 60px;
+            font-family: 'Special Elite', monospace;
+            color: #4a3726;
+            font-size: 13px;
+            letter-spacing: 2px;
+            animation: pulse-shimmer 2s infinite ease-in-out;
+            text-align: center;
+        }
+
+        @keyframes pulse-shimmer {
+            0%, 100% { opacity: 0.4; transform: scale(0.98); }
+            50% { opacity: 1; transform: scale(1.02); color: #8b0000; }
+        }
+
+        /* Police Tape Niêm Phong */
+        .police-tape-left, .police-tape-right {
+            position: absolute;
+            top: 50%;
+            width: 60%;
+            height: 52px;
+            background: repeating-linear-gradient(45deg, var(--police-yellow), var(--police-yellow) 15px, #111 15px, #111 30px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            z-index: 50;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .police-tape-left {
+            left: -10%;
+            transform: translateY(-50%) rotate(-4deg);
+            clip-path: polygon(0% 0%, 100% 0%, 93% 25%, 100% 50%, 91% 73%, 100% 100%, 0% 100%);
+            border-right: 1px dashed rgba(255,255,255,0.4);
+        }
+
+        .police-tape-right {
+            right: -10%;
+            transform: translateY(-50%) rotate(-4deg);
+            clip-path: polygon(7% 0%, 100% 0%, 100% 100%, 9% 100%, 0% 75%, 8% 50%, 0% 25%);
+            border-left: 1px dashed rgba(255,255,255,0.4);
+        }
+
+        .police-tape-text {
+            background: #111;
+            color: var(--police-yellow);
+            font-family: 'Special Elite', monospace;
+            font-weight: bold;
+            font-size: 11px;
+            padding: 3px 12px;
+            letter-spacing: 2px;
+            white-space: nowrap;
+            box-shadow: 0 0 5px rgba(0,0,0,0.5);
+            text-transform: uppercase;
+        }
+
+        /* Torn tape animations */
+        .tape-torn-left {
+            transform: translate3d(-120%, -60px, 0) rotate(-22deg) !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .tape-torn-right {
+            transform: translate3d(120%, 40px, 0) rotate(15deg) !important;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Folder Interior Base */
+        .folder-inside-base {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #caa579;
+            border: 2px solid var(--manila-border);
+            border-radius: 8px 12px 12px 8px;
+            box-shadow: inset 0 0 35px rgba(0,0,0,0.4);
+            z-index: 10;
+            overflow: hidden;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* The Summon Paper itself */
+        .summon-paper {
+            background-color: var(--paper-bg);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(200, 180, 150, 0.15) 0%, transparent 60%),
+                linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 24px;
+            width: 100%;
+            height: 100%;
+            border-radius: 4px;
+            box-shadow: 
+                0 4px 10px rgba(0,0,0,0.15),
+                inset 0 0 30px rgba(184, 153, 114, 0.2);
+            padding: 22px 20px;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            position: relative;
+            z-index: 15;
+            border: 1px solid #eadecc;
+        }
+
+        .summon-paper::-webkit-scrollbar {
+            width: 5px;
+        }
+        .summon-paper::-webkit-scrollbar-thumb {
+            background: #bda282;
+            border-radius: 3px;
+        }
+
+        /* Paper Header - Vietnamese Formal Coat of Arms Look */
+        .paper-header {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        .nation-title {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .nation-sub {
+            font-family: 'Playfair Display', serif;
+            font-size: 10px;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .header-seal-line {
+            width: 120px;
+            height: 1px;
+            background: #111;
+            margin: 0 auto 12px;
+        }
+
+        .doc-title {
+            font-family: 'Special Elite', monospace;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #111;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .doc-subtitle {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        /* Typewriter body text */
+        .typewriter-content {
+            font-family: 'Special Elite', monospace;
+            font-size: 12.5px;
+            line-height: 1.7;
+            color: #1e1e1e;
+            white-space: pre-wrap;
+            margin-bottom: 25px;
+            text-shadow: 0.3px 0.3px 0.5px rgba(0,0,0,0.15);
+        }
+
+        /* Blinking caret */
+        .caret {
+            display: inline-block;
+            width: 8px;
+            height: 15px;
+            background: #222;
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* Skip Animation button */
+        .btn-skip {
+            position: absolute;
+            bottom: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #fff;
+            border: none;
+            padding: 4px 10px;
+            font-size: 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            z-index: 30;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-family: sans-serif;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .btn-skip:hover {
+            background: rgba(0, 0, 0, 0.85);
+        }
+
+        /* Polaroid Tangible Elements */
+        .polaroid {
+            position: absolute;
+            width: 135px;
+            background: #fff;
+            padding: 8px 8px 24px 8px;
+            box-shadow: 
+                0 8px 16px rgba(0,0,0,0.25),
+                0 2px 4px rgba(0,0,0,0.15);
+            border: 1px solid #ddd;
+            transition: all 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            cursor: pointer;
+            z-index: 20;
+        }
+
+        .polaroid-img-box {
+            width: 100%;
+            height: 100px;
+            background: #222;
+            overflow: hidden;
+            position: relative;
+            border: 1px solid #eee;
+        }
+
+        .polaroid-img-box svg {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .polaroid-caption {
+            font-family: 'Caveat', cursive;
+            font-size: 13px;
+            color: #d32f2f;
+            text-align: center;
+            margin-top: 8px;
+            transform: rotate(-2deg);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 2px;
+        }
+
+        /* Tape styled pin on top of Polaroids */
+        .polaroid::before {
+            content: '';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-3deg);
+            width: 55px;
+            height: 18px;
+            background: rgba(220, 200, 160, 0.6);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            backdrop-filter: blur(1px);
+            border-left: 1px dashed rgba(0,0,0,0.1);
+            border-right: 1px dashed rgba(0,0,0,0.1);
+        }
+
+        /* Scatter Polaroids around the margins */
+        .polaroid-1 {
+            left: -35px;
+            top: 60px;
+            transform: rotate(-10deg);
+        }
+
+        .polaroid-2 {
+            right: -35px;
+            top: 140px;
+            transform: rotate(8deg);
+        }
+
+        .polaroid:hover {
+            transform: scale(1.08) rotate(0deg) translateY(-5px);
+            z-index: 35;
+            box-shadow: 
+                0 15px 30px rgba(0,0,0,0.35),
+                0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        /* Slide out Polaroids when the folder is opened to avoid overlapping central summon text */
+        .dossier-card.folder-opened .polaroid-1 {
+            transform: translate3d(-180px, 40px, 0) rotate(-18deg) scale(0.95);
+            opacity: 0.55;
+        }
+
+        .dossier-card.folder-opened .polaroid-2 {
+            transform: translate3d(180px, 100px, 0) rotate(15deg) scale(0.95);
+            opacity: 0.55;
+        }
+
+        /* Hover behaviors for open state */
+        .dossier-card.folder-opened .polaroid:hover {
+            opacity: 1 !important;
+            z-index: 35;
+        }
+
+        .dossier-card.folder-opened .polaroid-1:hover {
+            transform: translate3d(-180px, 40px, 0) scale(1.15) rotate(0deg) !important;
+        }
+
+        .dossier-card.folder-opened .polaroid-2:hover {
+            transform: translate3d(180px, 100px, 0) scale(1.15) rotate(0deg) !important;
+        }
+
+        /* Polaroid Zoomed In state overlay */
+        .polaroid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 7, 5, 0.85);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .polaroid-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .zoomed-polaroid {
+            background: white;
+            padding: 15px 15px 40px 15px;
+            border-radius: 2px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.8);
+            width: 90%;
+            max-width: 380px;
+            transform: scale(0.7) rotate(-5deg);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .polaroid-overlay.active .zoomed-polaroid {
+            transform: scale(1) rotate(0deg);
+        }
+
+        .zoomed-polaroid .polaroid-img-box {
+            height: 280px;
+        }
+
+        .zoomed-polaroid .polaroid-caption {
+            font-size: 22px;
+            margin-top: 15px;
+        }
+
+        /* ==========================================
+           CLIMAX: RED STAMP OF JUDGMENT
+           ========================================== */
+        @keyframes stampSmash {
+            0% { transform: scale(4.5) rotate(-35deg); opacity: 0; filter: blur(3px); }
+            55% { transform: scale(0.85) rotate(-6deg); opacity: 1; filter: none; }
+            100% { transform: scale(1) rotate(-11deg); opacity: 0.85; }
+        }
+
+        .stamp-climax {
+            position: relative;
+            float: right;
+            margin-top: 10px;
+            margin-right: 15px;
+            border: 4px solid var(--stamp-red);
+            color: var(--stamp-red);
+            font-family: 'Special Elite', monospace;
+            font-size: 15px;
+            font-weight: 900;
+            padding: 8px 15px;
+            text-transform: uppercase;
+            mix-blend-mode: multiply;
+            opacity: 0;
+            pointer-events: none;
+            text-align: center;
+            border-radius: 3px;
+        }
+
+        .stamp-climax-visible {
+            animation: stampSmash 0.35s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        }
+
+        /* Screen Shake effect on smash */
+        @keyframes cameraShake {
+            0%, 100% { transform: translate(0, 0) rotate(0.5deg); }
+            15% { transform: translate(-8px, 6px) rotate(-1.5deg); }
+            30% { transform: translate(8px, -6px) rotate(1.5deg); }
+            45% { transform: translate(-6px, -4px) rotate(-0.8deg); }
+            60% { transform: translate(6px, 4px) rotate(0.8deg); }
+            75% { transform: translate(-3px, 2px) rotate(-0.3deg); }
+            90% { transform: translate(3px, -2px) rotate(0.3deg); }
+        }
+
+        .do-shake {
+            animation: cameraShake 0.45s ease-in-out !important;
+        }
+
+        /* Stamp dust explosion canvas overlay */
+        #dustCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 28;
+        }
+
+        /* ==========================================
+           RSVP SECTION (THE VERDICT BOX)
+           ========================================== */
+        .rsvp-section {
+            margin-top: 30px;
+            border-top: 2px dashed #4e3f30;
+            padding-top: 20px;
+            padding-bottom: 25px;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.9s cubic-bezier(0.25, 1, 0.5, 1);
+            pointer-events: none;
+        }
+
+        .rsvp-visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .rsvp-title {
+            font-family: 'Special Elite', monospace;
+            font-size: 12px;
+            text-align: center;
+            color: #555;
+            letter-spacing: 1.5px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+        }
+
+        .rsvp-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Vintage Stamp Button styles */
+        .btn-rsvp-stamp {
+            font-family: 'Special Elite', monospace;
+            padding: 12px 18px;
+            font-size: 13.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            text-align: center;
+            border: 2px solid transparent;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-rsvp-yes {
+            background-color: #edf7ed;
+            color: var(--stamp-green);
+            border-color: var(--stamp-green);
+        }
+
+        .btn-rsvp-yes:hover {
+            background-color: var(--stamp-green);
+            color: white;
+            box-shadow: 0 6px 12px rgba(46, 125, 50, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-rsvp-no {
+            background-color: #fdeded;
+            color: var(--stamp-red);
+            border-color: var(--stamp-red);
+        }
+
+        .btn-rsvp-no:hover {
+            background-color: var(--stamp-red);
+            color: white;
+            box-shadow: 0 6px 12px rgba(211, 47, 47, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-rsvp-stamp:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* ==========================================
+           OUTCOMES: YES STATE (FREEDOM RELEASE)
+           ========================================== */
+        .verdict-sheet-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--paper-bg);
+            z-index: 80;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.1);
+            border-radius: 6px 10px 10px 6px;
+        }
+
+        .verdict-sheet-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .verdict-seal {
+            border: 5px double var(--stamp-green);
+            color: var(--stamp-green);
+            font-family: 'Special Elite', monospace;
+            font-size: 24px;
+            font-weight: bold;
+            padding: 12px 25px;
+            text-transform: uppercase;
+            transform: rotate(-5deg);
+            margin-bottom: 25px;
+            letter-spacing: 2px;
+            text-align: center;
+        }
+
+        .verdict-text {
+            font-family: 'Special Elite', monospace;
+            font-size: 13.5px;
+            line-height: 1.8;
+            text-align: center;
+            color: #2b2b2b;
+            margin-bottom: 30px;
+        }
+
+        /* ==========================================
+           OUTCOMES: NO STATE (POLICE ALERT / WANTED)
+           ========================================== */
+        /* Red and Blue Siren strobe flashing lights overlay */
+        .siren-strobe {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 90;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .siren-strobe.active {
+            animation: policeFlash 0.3s infinite alternate;
+            opacity: 0.25;
+        }
+
+        @keyframes policeFlash {
+            0% { background-color: #ff0000; }
+            100% { background-color: #0000ff; }
+        }
+
+        /* Wanted Poster Pop-up */
+        .wanted-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 4, 2, 0.92);
+            z-index: 110;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .wanted-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .wanted-poster {
+            background-color: #e5ccac;
+            background-image: radial-gradient(circle at 50% 50%, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0.1) 100%);
+            border: 8px solid #50331a;
+            border-radius: 4px;
+            width: 90%;
+            max-width: 400px;
+            padding: 20px;
+            box-shadow: 
+                0 30px 65px rgba(0,0,0,0.9),
+                inset 0 0 40px rgba(0,0,0,0.2);
+            color: #2b1202;
+            transform: scale(0.8) translateY(50px);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1.1);
+            text-align: center;
+            position: relative;
+        }
+
+        .wanted-overlay.active .wanted-poster {
+            transform: scale(1) translateY(0);
+        }
+
+        .wanted-header {
+            font-family: 'Special Elite', monospace;
+            font-size: 32px;
+            font-weight: 900;
+            letter-spacing: 5px;
+            border-bottom: 4px solid #50331a;
+            padding-bottom: 5px;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .wanted-subheader {
+            font-family: 'Special Elite', monospace;
+            font-size: 12px;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .wanted-mugshot-box {
+            width: 200px;
+            height: 180px;
+            border: 4px solid #50331a;
+            background: #caa072;
+            margin: 0 auto 15px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.3);
+        }
+
+        .wanted-mugshot-box svg {
+            width: 95%;
+            height: 95%;
+            filter: grayscale(1) sepia(0.6) contrast(1.2);
+        }
+
+        .wanted-details {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 11px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            border-top: 1px dashed #50331a;
+            border-bottom: 1px dashed #50331a;
+            padding: 10px 0;
+            text-align: left;
+        }
+
+        .wanted-details strong {
+            color: #8b0000;
+        }
+
+        .btn-surrender {
+            background: #a32a2a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-family: 'Special Elite', monospace;
+            font-size: 14px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            border: 1px solid #bf3f3f;
+            width: 100%;
+        }
+
+        .btn-surrender:hover {
+            background: #b93333;
+            transform: scale(1.02);
+        }
+
+        /* Toggle Button between views (hidden by default, shown for convenience when testing) */
+        .view-toggle-pill {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.8);
+            border: 1px solid #4a3726;
+            padding: 6px 14px;
+            border-radius: 20px;
+            color: #dcd1c4;
+            font-size: 10px;
+            cursor: pointer;
+            z-index: 120;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .view-toggle-pill:hover {
+            background: #2b2118;
+            border-color: #a32a2a;
+            color: #fff;
+        }
+
+        /* Sound Indicator icon */
+        .sound-icon {
+            width: 12px;
+            height: 12px;
+            fill: currentColor;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Wood Texture Background layer -->
+    <div class="wooden-desk"></div>
+
+    <!-- Coffee Ring Stains ambient details -->
+    <svg class="ambient-details" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <!-- Coffee ring bottom left -->
+        <circle cx="10" cy="90" r="12" fill="none" stroke="#2a1a0e" stroke-width="0.8" stroke-dasharray="100 15 20 8" opacity="0.6"/>
+        <circle cx="10.5" cy="89.5" r="11.5" fill="none" stroke="#2a1a0e" stroke-width="0.3" opacity="0.4"/>
+        <path d="M 2 85 Q 12 75 14 94" fill="none" stroke="#2a1a0e" stroke-width="0.4" opacity="0.5"/>
+        <!-- Pencil drawing elements top right -->
+        <path d="M 85 10 L 98 14 M 84 14 L 95 17" stroke="#000" stroke-width="0.2" opacity="0.3"/>
+    </svg>
+
+    <!-- Fullscreen siren light strobe -->
+    <div id="sirenStrobe" class="siren-strobe"></div>
+
+    <div class="view-panel">
+
+        <!-- ========================================================
+             1. EDITOR VIEW (VĂN PHÒNG INTERROGATION)
+             ======================================================== -->
+        <div id="editorView" class="editor-container">
+            <h2 class="editor-title">BIÊN SOẠN HỒ SƠ BỊ CAN</h2>
+            
+            <form id="inviteForm" onsubmit="generateInviteLink(event)">
+                <div class="editor-grid">
+                    
+                    <div class="form-group">
+                        <label for="graduateName">Tên Bị Can (Cử nhân tốt nghiệp):</label>
+                        <input type="text" id="graduateName" class="form-control" value="LÊ PHONG VINH" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="years">Số năm "thụ án" (Học tập):</label>
+                        <input type="number" id="years" class="form-control" value="4" min="1" max="10" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentId">Mã Số Sinh Viên / Số Hiệu Bằng:</label>
+                        <input type="text" id="studentId" class="form-control" value="SV-20220689" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="friendName">Họ Tên Bị Đơn (Người được triệu tập):</label>
+                        <input type="text" id="friendName" class="form-control" value="Chiến Hữu Cột Chèo" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="friendAddress">Địa chỉ thường trú Bị Đơn:</label>
+                        <input type="text" id="friendAddress" class="form-control" value="Khắp thế gian (Hoặc bất cứ xó xỉnh nào bạn đang trốn)" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="summonTime">Giờ triệu tập:</label>
+                        <input type="text" id="summonTime" class="form-control" value="08:00 Sáng" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="summonDate">Ngày triệu tập:</label>
+                        <input type="date" id="summonDate" class="form-control" value="2026-11-20" required>
+                    </div>
+
+                    <div class="form-group full-width">
+                        <label for="summonLoc">Địa điểm "phán quyết" (Lễ Tốt nghiệp):</label>
+                        <input type="text" id="summonLoc" class="form-control" value="Hội trường lớn A - Trường Đại học Công nghệ TP.HCM" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signCity">Ký tại Thành Phố:</label>
+                        <input type="text" id="signCity" class="form-control" value="Thành phố Hồ Chí Minh" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signDate">Ngày ký giấy:</label>
+                        <input type="date" id="signDate" class="form-control" value="2026-05-20" required>
+                    </div>
+
+                    <!-- Polaroid Tangible selector -->
+                    <div class="photo-select-container">
+                        <div class="photo-select-title">
+                            <span>Danh sách Tang Vật Hình Ảnh (Polaroid)</span>
+                            <span style="color: #a32a2a; font-size: 10px;">Mặc định minh họa vẽ tay siêu hài</span>
+                        </div>
+                        <div class="photo-options">
+                            <div class="photo-box">
+                                <label style="font-size:10px; margin-bottom:4px;">Tang Vật #1</label>
+                                <select id="p1Type" onchange="updatePhotoPreview(1)">
+                                    <option value="sleeping">Bị can gục ngã tại phòng máy</option>
+                                    <option value="stressed">Cày deadline 3h sáng điên cuồng</option>
+                                </select>
+                                <div id="p1Preview" class="photo-preview"></div>
+                            </div>
+                            <div class="photo-box">
+                                <label style="font-size:10px; margin-bottom:4px;">Tang Vật #2</label>
+                                <select id="p2Type" onchange="updatePhotoPreview(2)">
+                                    <option value="stressed" selected>Cày deadline 3h sáng điên cuồng</option>
+                                    <option value="sleeping">Bị can gục ngã tại phòng máy</option>
+                                </select>
+                                <div id="p2Preview" class="photo-preview"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="action-area">
+                    <button type="submit" class="btn-police">Niêm phong & Tạo Link Mật</button>
+                    
+                    <div id="linkOutput" class="link-output-box hidden">
+                        <p style="font-size: 11px; color: #10b981; font-weight: bold;">HỒ SƠ ĐÃ NIÊM PHONG THÀNH CÔNG! Sao chép đường link dưới đây để gửi cho bạn bè:</p>
+                        <div class="link-row">
+                            <input type="text" id="generatedLink" class="link-input" readonly>
+                            <button type="button" class="btn-copy" onclick="copyGeneratedLink()">SAO CHÉP</button>
+                        </div>
+                        <div style="display: flex; gap: 10px; justify-content: center; width: 100%; margin-top: 5px;">
+                            <button type="button" class="btn-police btn-secondary" onclick="previewCurrentInvite()">XEM THỬ NGAY</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+
+        <!-- ========================================================
+             2. INVITATION VIEW (HỒ SƠ MẬT INTERACTIVE VIEW)
+             ======================================================== -->
+        <div id="dossierView" class="perspective-wrapper hidden">
+            <div id="dossierCard" class="dossier-card">
+                
+                <!-- Tangible Polaroid 1: Left -->
+                <div id="p1Element" class="polaroid polaroid-1" onclick="zoomPolaroid(1)">
+                    <div class="polaroid-img-box" id="p1SvgBox"></div>
+                    <div class="polaroid-caption" id="p1Caption">Tang vật #1: Bị can tại phòng lab</div>
+                </div>
+
+                <!-- Tangible Polaroid 2: Right -->
+                <div id="p2Element" class="polaroid polaroid-2" onclick="zoomPolaroid(2)">
+                    <div class="polaroid-img-box" id="p2SvgBox"></div>
+                    <div class="polaroid-caption" id="p2Caption">Tang vật #2: Ăn mì tôm ôn bài</div>
+                </div>
+
+                <!-- Dossier Fold Inside Base -->
+                <div class="folder-inside-base">
+                    <!-- Parchment Summon Paper -->
+                    <div id="paper" class="summon-paper">
+                        
+                        <!-- Canvas for dust particle blowouts -->
+                        <canvas id="dustCanvas"></canvas>
+
+                        <!-- VIỆT NAM LEGAL LETTER HEADER -->
+                        <div class="paper-header">
+                            <p class="nation-title">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</p>
+                            <p class="nation-sub">Độc lập - Tự do - Hạnh phúc</p>
+                            <div class="header-seal-line"></div>
+                            <h3 class="doc-title">GIẤY TRIỆU TẬP</h3>
+                            <p class="doc-subtitle">(V/v Tham dự Lễ Tốt nghiệp & Trao trả Tự do)</p>
+                        </div>
+
+                        <!-- Typewriter Dynamic summon Text -->
+                        <div id="textContainer" class="typewriter-content"></div>
+
+                        <!-- Climax Red stamp -->
+                        <div id="stampClimax" class="stamp-climax">
+                            CHỦ TỌA PHIÊN TÒA<br>
+                            <span style="font-size: 11px; letter-spacing:0.5px;">[ ĐÃ PHÊ DUYỆT & ĐÓNG DẤU ]</span>
+                        </div>
+
+                        <!-- RSVP Verdict panel -->
+                        <div id="rsvpSection" class="rsvp-section">
+                            <p class="rsvp-title">-- Biên bản ghi nhận thái độ bị can --</p>
+                            <div class="rsvp-buttons">
+                                <button onclick="submitVerdict(true)" class="btn-rsvp-stamp btn-rsvp-yes">
+                                    <svg class="sound-icon" viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>
+                                    Cam kết có mặt nhận tự do
+                                </button>
+                                <button onclick="submitVerdict(false)" class="btn-rsvp-stamp btn-rsvp-no">
+                                    <svg class="sound-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                                    Kháng cáo / Bỏ trốn
+                                </button>
+                            </div>
+                        </div>
+
+                        <button id="skipBtn" class="btn-skip" onclick="skipTypewriter()">Skip ⏩</button>
+                    </div>
+
+                    <!-- Manual Verdict Yes Sheet - OUTSIDE #paper so it's not affected by scroll -->
+                    <div id="verdictSheetYes" class="verdict-sheet-overlay">
+                        <div class="verdict-seal">BÃI BỎ LỆNH GIAM CẦM</div>
+                        <div class="verdict-text">
+                            <p style="font-size: 16px; font-weight: bold; margin-bottom: 15px; color: var(--stamp-green);">ĐÃ GHI NHẬN LỜI KHAI</p>
+                            Bị can cam kết chấp hành nghiêm chỉnh lệnh có mặt tại phiên tòa tốt nghiệp. <br><br>
+                            Ghi nhận tinh thần tự giác, tòa quyết định trao trả quyền tự do hoàn toàn và bảo lãnh một suất liên hoan hậu thẩm hoành tráng.<br><br>
+                            <strong style="color:#111;">HẸN GẶP LẠI BẠN TẠI PHIÊN TÒA! 🎉</strong>
+                        </div>
+                        <button onclick="closeVerdictOverlay()" class="btn-police btn-secondary" style="font-size: 11px; padding: 8px 16px;">Xem lại hồ sơ</button>
+                    </div>
+                </div>
+
+                <!-- Folder Cover -->
+                <div id="cover" class="folder-cover" onclick="handleCoverTear()">
+                    <div class="cover-badge">
+                        <h1>HỒ SƠ BỊ CAN</h1>
+                        <p>TÒA ÁN GIA ĐÌNH & BÈ THÂN HỮU</p>
+                    </div>
+
+                    <div id="coverStampName" class="red-stamp-cover">
+                        LÊ PHONG VINH
+                        <span class="sub-text">TÀI LIỆU TỐI MẬT</span>
+                    </div>
+
+                    <div class="swipe-hint">XÉ NIÊM PHONG ĐỂ MỞ HỒ HƠ</div>
+                </div>
+
+                <!-- Split Police Tape Niêm Phong -->
+                <div id="tapeLeft" class="police-tape-left" onclick="handleCoverTear()">
+                    <span class="police-tape-text">TÀI LIỆU MẬT - DO NOT OPEN</span>
+                </div>
+                <div id="tapeRight" class="police-tape-right" onclick="handleCoverTear()">
+                    <span class="police-tape-text">DO NOT OPEN - TÀI LIỆU MẬT</span>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Polaroid Zoom Overlay -->
+    <div id="polaroidOverlay" class="polaroid-overlay" onclick="closeZoom()">
+        <div class="zoomed-polaroid" onclick="event.stopPropagation()">
+            <div class="polaroid-img-box" id="zoomedImgBox"></div>
+            <div class="polaroid-caption" id="zoomedCaption">Tang vật</div>
+        </div>
+    </div>
+
+    <!-- Wanted Poster Overlay for RSVP No -->
+    <div id="wantedOverlay" class="wanted-overlay" onclick="stopSirenAndCloseWanted()">
+        <div class="wanted-poster" onclick="event.stopPropagation()">
+            <div class="wanted-header">WANTED</div>
+            <div class="wanted-subheader">TRỐN CHẠY KHỎI TỰ DO CỦA ĐỒNG BỌN</div>
+            
+            <div class="wanted-mugshot-box">
+                <!-- SVG Criminal Face -->
+                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="100" height="100" fill="#caa072"/>
+                    <circle cx="50" cy="50" r="32" fill="#50331a" opacity="0.2"/>
+                    <!-- Grim/Suspicious Silhouette -->
+                    <path d="M 25 90 C 25 70 35 60 50 60 C 65 60 75 70 75 90 Z" fill="#2b1202"/>
+                    <circle cx="50" cy="40" r="18" fill="#2b1202"/>
+                    <!-- Handdrawn mask glasses -->
+                    <path d="M 38 40 Q 50 35 62 40" stroke="#ffd700" stroke-width="3" fill="none"/>
+                    <circle cx="42" cy="42" r="6" fill="none" stroke="#ffd700" stroke-width="2.5"/>
+                    <circle cx="58" cy="42" r="6" fill="none" stroke="#ffd700" stroke-width="2.5"/>
+                    <line x1="48" y1="42" x2="52" y2="42" stroke="#ffd700" stroke-width="2.5"/>
+                </svg>
+            </div>
+
+            <div class="wanted-details">
+                <strong>HỌ TÊN ĐỐI TƯỢNG:</strong> <span id="wantedTargetName">Chiến Hữu Cột Chèo</span><br>
+                <strong>TỘI DANH:</strong> Có hành vi "Kháng cáo / Bỏ trốn" vô căn cứ nhằm trốn tránh trách nhiệm chúc mừng bạn hữu tốt nghiệp.<br>
+                <strong>BIỆN PHÁP CƯỠNG CHẾ:</strong> Bị cả hội giận dỗi, tịch thu viện trợ tình bạn, và bắt bồi thường tinh thần trong vòng 24 giờ.<br>
+                <strong>PHẦN THƯỞNG:</strong> Ai bắt được đưa đến bàn tiệc sẽ được bao trọn gói!
+            </div>
+
+            <button class="btn-surrender" onclick="surrenderToYes()">Đầu thú và cam kết đi 🏳️</button>
+        </div>
+    </div>
+
+    <!-- Toggle pill for checking modes easily -->
+    <div id="viewTogglePill" class="view-toggle-pill hidden" onclick="toggleBetweenModes()">
+        <svg class="sound-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+        Chế độ Biên soạn
+    </div>
+
+
+    <!-- ========================================================
+         JAVASCRIPT LOGIC & VIP ANIMATIONS
+         ======================================================== -->
+    <script>
+        // Default humorous vector illustrations in SVG
+        const SVGs = {
+            sleeping: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="150" fill="#312217"/>
+                <rect x="20" y="20" width="160" height="110" fill="#d97706" opacity="0.1"/>
+                <path d="M20,120 L80,120 L80,111 L20,111 Z" fill="#b91c1c"/>
+                <path d="M22,111 L78,111 L78,103 L22,103 Z" fill="#1d4ed8"/>
+                <path d="M25,103 L75,103 L75,96 L25,96 Z" fill="#047857"/>
+                <rect x="90" y="70" width="70" height="45" rx="2" fill="#374151"/>
+                <rect x="95" y="75" width="60" height="35" fill="#1f2937"/>
+                <path d="M85,115 L165,115 L155,125 L95,125 Z" fill="#4b5563"/>
+                <line x1="100" y1="80" x2="130" y2="80" stroke="#10b981" stroke-width="2"/>
+                <line x1="100" y1="85" x2="145" y2="85" stroke="#ef4444" stroke-width="2"/>
+                <line x1="100" y1="90" x2="120" y2="90" stroke="#f59e0b" stroke-width="2"/>
+                <circle cx="120" cy="110" r="14" fill="#fbcfe8"/>
+                <path d="M106,125 Q120,108 134,125" fill="#4f46e5"/>
+                <path d="M112,110 Q115,113 118,110" stroke="#1f2937" stroke-width="1.5" fill="none"/>
+                <path d="M122,110 Q125,113 128,110" stroke="#1f2937" stroke-width="1.5" fill="none"/>
+                <circle cx="125" cy="114" r="2.5" fill="#60a5fa" opacity="0.6"/>
+                <text x="140" y="65" font-family="Courier New, monospace" font-size="10" fill="#f59e0b" font-weight="bold">z</text>
+                <text x="146" y="58" font-family="Courier New, monospace" font-size="14" fill="#f59e0b" font-weight="bold">Z</text>
+                <text x="154" y="48" font-family="Courier New, monospace" font-size="18" fill="#f59e0b" font-weight="bold">Z</text>
+                <rect width="200" height="150" fill="none" stroke="#2b2b2b" stroke-width="3"/>
+            </svg>`,
+            stressed: `<svg viewBox="0 0 200 150" xmlns="http://www.w3.org/2000/svg">
+                <rect width="200" height="150" fill="#111827"/>
+                <polygon points="100,50 30,150 170,150" fill="#3b82f6" opacity="0.12"/>
+                <rect x="70" y="40" width="60" height="40" rx="3" fill="#4b5563"/>
+                <rect x="73" y="43" width="54" height="34" fill="#000"/>
+                <rect x="95" y="80" width="10" height="15" fill="#374151"/>
+                <ellipse cx="100" cy="95" rx="15" ry="3" fill="#374151"/>
+                <text x="79" y="62" font-family="sans-serif" font-size="7.5" fill="#ef4444" font-weight="bold">999+ ERRORS</text>
+                <circle cx="100" cy="115" r="18" fill="#fed7aa"/>
+                <path d="M80,105 Q100,80 120,105 Q100,95 80,105" fill="#1e293b"/>
+                <path d="M78,110 Q70,95 90,105" fill="#1e293b"/>
+                <path d="M122,110 Q130,95 110,105" fill="#1e293b"/>
+                <circle cx="93" cy="115" r="5" fill="#fff" stroke="#ef4444" stroke-width="0.8"/>
+                <circle cx="93" cy="115" r="1.5" fill="#000"/>
+                <circle cx="107" cy="115" r="5" fill="#fff" stroke="#ef4444" stroke-width="0.8"/>
+                <circle cx="107" cy="115" r="1.5" fill="#000"/>
+                <line x1="93" y1="124" x2="107" y2="124" stroke="#000" stroke-width="2"/>
+                <rect x="145" y="110" width="15" height="25" rx="2" fill="#ef4444"/>
+                <text x="147" y="125" font-family="sans-serif" font-size="5.5" fill="#fff" font-weight="bold">COFFEE</text>
+                <path d="M147,108 Q150,100 148,108" stroke="#f59e0b" stroke-width="1" fill="none" opacity="0.8"/>
+                <circle cx="30" cy="40" r="12" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+                <line x1="30" y1="40" x2="30" y2="32" stroke="#111827" stroke-width="1.2"/>
+                <line x1="30" y1="40" x2="36" y2="40" stroke="#111827" stroke-width="1.2"/>
+                <text x="45" y="43" font-family="sans-serif" font-size="6" fill="#ef4444" font-weight="bold">03:00 AM</text>
+                <rect width="200" height="150" fill="none" stroke="#2b2b2b" stroke-width="3"/>
+            </svg>`
+        };
+
+        const captions = {
+            sleeping: "Tang vật #1: Bị can ngáy pho pho tại phòng lab",
+            stressed: "Tang vật #2: Hậu quả chạy deadline lúc 3h sáng"
+        };
+
+        // Active State parameters
+        let activeData = null;
+        let isTearTriggered = false;
+        let typingTimer = null;
+        let charIndex = 0;
+        let fullSummonText = "";
+        let isTypingInProgress = false;
+        
+        // Dynamic Dust particle system variables
+        let dustCanvas, dustCtx;
+        let dustParticles = [];
+
+        // --------------------------------------------------------
+        // WEB AUDIO API PROCEDURAL SOUND GENERATOR (100% OFFLINE)
+        // --------------------------------------------------------
+        let audioCtx = null;
+        
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Procedural white noise generator helper
+        function createNoiseBuffer(duration) {
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            return buffer;
+        }
+
+        // 1. Synth Tearing sound (White noise with bandpass filtering and envelope)
+        function playTearSynth() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                
+                // First tearing scrape (high-passed noise with steep decay)
+                const noise1 = audioCtx.createBufferSource();
+                noise1.buffer = createNoiseBuffer(0.35);
+                const filter1 = audioCtx.createBiquadFilter();
+                filter1.type = 'bandpass';
+                filter1.frequency.setValueAtTime(900, now);
+                filter1.Q.setValueAtTime(3, now);
+                const gain1 = audioCtx.createGain();
+                gain1.gain.setValueAtTime(0.3, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                noise1.connect(filter1);
+                filter1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                noise1.start(now);
+
+                // Second textured rip overlay starting 40ms later for double rip sound
+                const noise2 = audioCtx.createBufferSource();
+                noise2.buffer = createNoiseBuffer(0.3);
+                const filter2 = audioCtx.createBiquadFilter();
+                filter2.type = 'bandpass';
+                filter2.frequency.setValueAtTime(700, now + 0.04);
+                filter2.Q.setValueAtTime(2.5, now + 0.04);
+                const gain2 = audioCtx.createGain();
+                gain2.gain.setValueAtTime(0.2, now + 0.04);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.04 + 0.28);
+                noise2.connect(filter2);
+                filter2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                noise2.start(now + 0.04);
+            } catch (e) {
+                console.warn("Sound generation failed", e);
+            }
+        }
+
+        // 2. Typewriter key press sound (Fast triangle decay and click)
+        function playTypewriterSynth() {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'triangle';
+                const pitch = 900 + Math.random() * 350; // Dynamic typewriter pitch
+                osc.frequency.setValueAtTime(pitch, audioCtx.currentTime);
+                
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(1100, audioCtx.currentTime);
+                filter.Q.setValueAtTime(12, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.02);
+                
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.03);
+            } catch (e) {
+                console.warn("Sound generation failed", e);
+            }
+        }
+
+        // 3. Heavy stamp down sound (Deep sine frequency sweep and noise thud)
+        function playStampSynth() {
+            try {
+                initAudio();
+                
+                // Deep shockwave frequency sweep
+                const subOsc = audioCtx.createOscillator();
+                const subGain = audioCtx.createGain();
+                subOsc.type = 'sine';
+                subOsc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                subOsc.frequency.exponentialRampToValueAtTime(15, audioCtx.currentTime + 0.28);
+                
+                subGain.gain.setValueAtTime(0.9, audioCtx.currentTime);
+                subGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+                
+                subOsc.connect(subGain);
+                subGain.connect(audioCtx.destination);
+                subOsc.start();
+                subOsc.stop(audioCtx.currentTime + 0.32);
+
+                // Crashing paper slap (lowpassed white noise)
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = createNoiseBuffer(0.25);
+                
+                const lp = audioCtx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.setValueAtTime(250, audioCtx.currentTime);
+                
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.24);
+                
+                noise.connect(lp);
+                lp.connect(noiseGain);
+                noiseGain.connect(audioCtx.destination);
+                
+                noise.start();
+            } catch (e) {
+                console.warn("Sound generation failed", e);
+            }
+        }
+
+        // 4. Police Siren Alarm Synthesizer Loop
+        let sirenOsc = null;
+        let sirenLfo = null;
+        let sirenGainNode = null;
+
+        function startPoliceSirenSynth() {
+            try {
+                initAudio();
+                if (sirenGainNode) return; // Already running
+
+                sirenGainNode = audioCtx.createGain();
+                sirenGainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                sirenGainNode.connect(audioCtx.destination);
+
+                sirenOsc = audioCtx.createOscillator();
+                sirenOsc.type = 'sawtooth';
+                sirenOsc.frequency.setValueAtTime(650, audioCtx.currentTime);
+
+                sirenLfo = audioCtx.createOscillator();
+                sirenLfo.type = 'sine';
+                sirenLfo.frequency.setValueAtTime(4.2, audioCtx.currentTime); // LFO Speed 4.2Hz
+
+                const lfoGain = audioCtx.createGain();
+                lfoGain.gain.setValueAtTime(220, audioCtx.currentTime); // Siren range (650Hz +/- 220Hz)
+
+                sirenLfo.connect(lfoGain);
+                lfoGain.connect(sirenOsc.frequency);
+                sirenOsc.connect(sirenGainNode);
+
+                sirenOsc.start();
+                sirenLfo.start();
+            } catch (e) {
+                console.warn("Siren synthesis failed", e);
+            }
+        }
+
+        function stopPoliceSirenSynth() {
+            if (sirenOsc) {
+                try { sirenOsc.stop(); } catch (e) {}
+                sirenOsc.disconnect();
+                sirenOsc = null;
+            }
+            if (sirenLfo) {
+                try { sirenLfo.stop(); } catch (e) {}
+                sirenLfo.disconnect();
+                sirenLfo = null;
+            }
+            if (sirenGainNode) {
+                sirenGainNode.disconnect();
+                sirenGainNode = null;
+            }
+        }
+
+        // 5. Triumphant Success Fanfare for RSVP Yes (Tuned arpeggio major chords & crystalline chimes)
+        function playSuccessFanfareSynth() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                
+                // Notes of a C-major arpeggio: C5 (523.25), E5 (659.25), G5 (783.99), C6 (1046.50)
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                const noteDurations = [0.08, 0.08, 0.08, 0.5];
+                const noteDelays = [0, 0.08, 0.16, 0.24];
+                
+                notes.forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    
+                    osc.type = i === 3 ? 'sine' : 'triangle'; // sine for the high climax note for purity
+                    osc.frequency.setValueAtTime(freq, now + noteDelays[i]);
+                    
+                    // Add subtle vibrato to the final high note
+                    if (i === 3) {
+                        const lfo = audioCtx.createOscillator();
+                        const lfoGain = audioCtx.createGain();
+                        lfo.frequency.value = 8; // 8Hz vibrato
+                        lfoGain.gain.value = 15; // 15Hz frequency deviation
+                        lfo.connect(lfoGain);
+                        lfoGain.connect(osc.frequency);
+                        lfo.start(now + noteDelays[i]);
+                        lfo.stop(now + noteDelays[i] + noteDurations[i]);
+                    }
+                    
+                    gain.gain.setValueAtTime(0, now + noteDelays[i]);
+                    gain.gain.linearRampToValueAtTime(0.2, now + noteDelays[i] + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + noteDelays[i] + noteDurations[i]);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(now + noteDelays[i]);
+                    osc.stop(now + noteDelays[i] + noteDurations[i] + 0.05);
+                });
+                
+                // Add a celebratory high chime layer at the end
+                const chimeOsc = audioCtx.createOscillator();
+                const chimeGain = audioCtx.createGain();
+                chimeOsc.type = 'sine';
+                chimeOsc.frequency.setValueAtTime(1567.98, now + 0.24); // G6
+                chimeGain.gain.setValueAtTime(0, now + 0.24);
+                chimeGain.gain.linearRampToValueAtTime(0.12, now + 0.26);
+                chimeGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24 + 0.6);
+                chimeOsc.connect(chimeGain);
+                chimeGain.connect(audioCtx.destination);
+                chimeOsc.start(now + 0.24);
+                chimeOsc.stop(now + 0.24 + 0.7);
+            } catch (e) {
+                console.warn("Success fanfare synthesis failed", e);
+            }
+        }
+
+        // 6. Camera click and focus sweep for Polaroid Zoom-In
+        function playCameraClickSynth() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                
+                // Mechanical shutter snap: high-passed noise pulse
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = createNoiseBuffer(0.08);
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'highpass';
+                filter.frequency.setValueAtTime(2000, now);
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.25, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start(now);
+                
+                // Whoosh sweep: fast frequency transition
+                const osc = audioCtx.createOscillator();
+                const oscGain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(200, now);
+                osc.frequency.exponentialRampToValueAtTime(900, now + 0.15);
+                oscGain.gain.setValueAtTime(0.08, now);
+                oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(oscGain);
+                oscGain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.16);
+            } catch (e) {
+                console.warn("Camera click synthesis failed", e);
+            }
+        }
+
+        // 7. Soft Whoosh sweep for Polaroid Zoom-Out
+        function playWhooshSynth() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(250, now + 0.18);
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } catch (e) {
+                console.warn("Whoosh synthesis failed", e);
+            }
+        }
+
+        // 8. Heavy folder dropping onto desk thud sound
+        function playFolderDropSynth() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                
+                // Deep low-end thump
+                const subOsc = audioCtx.createOscillator();
+                const subGain = audioCtx.createGain();
+                subOsc.type = 'sine';
+                subOsc.frequency.setValueAtTime(100, now);
+                subOsc.frequency.exponentialRampToValueAtTime(25, now + 0.25);
+                subGain.gain.setValueAtTime(0.7, now);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                subOsc.connect(subGain);
+                subGain.connect(audioCtx.destination);
+                subOsc.start(now);
+                subOsc.stop(now + 0.27);
+                
+                // Paper flutter/slap sound: low-passed noise thud
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = createNoiseBuffer(0.18);
+                const lp = audioCtx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.setValueAtTime(180, now);
+                const noiseGain = audioCtx.createGain();
+                noiseGain.gain.setValueAtTime(0.3, now);
+                noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                noise.connect(lp);
+                lp.connect(noiseGain);
+                noiseGain.connect(audioCtx.destination);
+                noise.start(now);
+            } catch (e) {
+                console.warn("Folder drop synthesis failed", e);
+            }
+        }
+
+        // 9. Retro Typewriter Bell carriage return "DING" chime
+        function playCarriageReturnSynth() {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                
+                // Clear mechanical bell ring using two high-pitched sine waves for metal resonance
+                const osc1 = audioCtx.createOscillator();
+                const osc2 = audioCtx.createOscillator();
+                const gain1 = audioCtx.createGain();
+                const gain2 = audioCtx.createGain();
+                
+                osc1.type = 'sine';
+                osc1.frequency.setValueAtTime(2200, now); // Principal pitch
+                gain1.gain.setValueAtTime(0.12, now);
+                gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                
+                osc2.type = 'sine';
+                osc2.frequency.setValueAtTime(2933.33, now); // Harmonious resonance (a fifth higher)
+                gain2.gain.setValueAtTime(0.06, now);
+                gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+                
+                osc1.connect(gain1);
+                gain1.connect(audioCtx.destination);
+                osc2.connect(gain2);
+                gain2.connect(audioCtx.destination);
+                
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 0.42);
+                osc2.stop(now + 0.27);
+            } catch (e) {
+                console.warn("Carriage return synthesis failed", e);
+            }
+        }
+
+        // --------------------------------------------------------
+        // DUST EXPLOSION CANVAS PARTICLE SYSTEM
+        // --------------------------------------------------------
+        function initDustCanvas() {
+            dustCanvas = document.getElementById('dustCanvas');
+            dustCtx = dustCanvas.getContext('2d');
+            resizeDustCanvas();
+            window.addEventListener('resize', resizeDustCanvas);
+        }
+
+        function resizeDustCanvas() {
+            if (dustCanvas) {
+                dustCanvas.width = dustCanvas.parentElement.clientWidth;
+                dustCanvas.height = dustCanvas.parentElement.clientHeight;
+            }
+        }
+
+        function spawnDust(x, y) {
+            dustParticles = [];
+            const count = 75; // Heavy dust spray
+            for (let i = 0; i < count; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2 + Math.random() * 8;
+                dustParticles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 1 + Math.random() * 3.5,
+                    alpha: 0.7 + Math.random() * 0.3,
+                    decay: 0.015 + Math.random() * 0.02,
+                    color: i % 2 === 0 ? 'rgba(211,47,47,' : 'rgba(202,176,140,' // Red + Brownish dirt dust
+                });
+            }
+            animateDust();
+        }
+
+        function animateDust() {
+            if (dustParticles.length === 0) return;
+            dustCtx.clearRect(0, 0, dustCanvas.width, dustCanvas.height);
+            
+            for (let i = dustParticles.length - 1; i >= 0; i--) {
+                const p = dustParticles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vx *= 0.94; // Air resistance friction
+                p.vy *= 0.94;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    dustParticles.splice(i, 1);
+                    continue;
+                }
+
+                dustCtx.beginPath();
+                dustCtx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                dustCtx.fillStyle = p.color + p.alpha + ')';
+                dustCtx.fill();
+            }
+
+            if (dustParticles.length > 0) {
+                requestAnimationFrame(animateDust);
+            }
+        }
+
+        // --------------------------------------------------------
+        // CONTROLLER & CORE INVITE DATA PARSING
+        // --------------------------------------------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            initPhotoPreviews();
+            initDustCanvas();
+
+            const data = loadDataFromUrl();
+            if (data) {
+                activeData = data;
+                renderInvitationView(data);
+                document.getElementById('viewTogglePill').classList.remove('hidden');
+            } else {
+                renderEditorView();
+            }
+
+            // Explicit touch listener for mobile to prevent latency or blocking
+            const cover = document.getElementById('cover');
+            const tapeLeft = document.getElementById('tapeLeft');
+            const tapeRight = document.getElementById('tapeRight');
+            
+            if (cover) {
+                cover.addEventListener('touchstart', handleCoverTear, { passive: true });
+            }
+            if (tapeLeft) {
+                tapeLeft.addEventListener('touchstart', handleCoverTear, { passive: true });
+            }
+            if (tapeRight) {
+                tapeRight.addEventListener('touchstart', handleCoverTear, { passive: true });
+            }
+        });
+
+        function initPhotoPreviews() {
+            updatePhotoPreview(1);
+            updatePhotoPreview(2);
+        }
+
+        function updatePhotoPreview(num) {
+            const type = document.getElementById(`p${num}Type`).value;
+            const previewDiv = document.getElementById(`p${num}Preview`);
+            previewDiv.innerHTML = SVGs[type];
+        }
+
+        // Encode JSON fields to Base64 safe hash parameters
+        function generateInviteLink(event) {
+            event.preventDefault();
+            
+            const rawDate = document.getElementById('summonDate').value;
+            const rawSignDate = document.getElementById('signDate').value;
+
+            const data = {
+                graduate: document.getElementById('graduateName').value,
+                years: document.getElementById('years').value,
+                studentId: document.getElementById('studentId').value,
+                friend: document.getElementById('friendName').value,
+                address: document.getElementById('friendAddress').value,
+                time: document.getElementById('summonTime').value,
+                date: formatDateString(rawDate),
+                location: document.getElementById('summonLoc').value,
+                city: document.getElementById('signCity').value,
+                signDate: formatDateString(rawSignDate),
+                p1: document.getElementById('p1Type').value,
+                p2: document.getElementById('p2Type').value
+            };
+
+            const jsonStr = JSON.stringify(data);
+            const base64Str = btoa(unescape(encodeURIComponent(jsonStr)));
+            
+            const basePath = window.location.href.split('#')[0];
+            const finalLink = `${basePath}#data=${base64Str}`;
+            
+            document.getElementById('generatedLink').value = finalLink;
+            document.getElementById('linkOutput').classList.remove('hidden');
+            
+            // Scroll to let user see output
+            document.getElementById('linkOutput').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function copyGeneratedLink() {
+            const copyText = document.getElementById("generatedLink");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            
+            alert("Đã sao chép liên kết vào khay nhớ tạm! Giờ bạn có thể gửi cho bị can.");
+        }
+
+        function previewCurrentInvite() {
+            const link = document.getElementById('generatedLink').value;
+            window.location.href = link;
+            
+            // Transition immediately in the DOM instead of reloading
+            const data = loadDataFromUrl();
+            if (data) {
+                activeData = data;
+                renderInvitationView(data);
+                document.getElementById('viewTogglePill').classList.remove('hidden');
+            }
+        }
+
+        function toggleBetweenModes() {
+            // Remove hash and transition smoothly without full reload
+            window.location.hash = '';
+            renderEditorView();
+            document.getElementById('viewTogglePill').classList.add('hidden');
+            
+            // Reset tearing and typing animations so they can test/preview repeatedly
+            isTearTriggered = false;
+            isTypingInProgress = false;
+            charIndex = 0;
+            fullSummonText = "";
+            clearTimeout(typingTimer);
+            
+            const cover = document.getElementById('cover');
+            if (cover) cover.classList.remove('folder-open');
+            
+            const dossierCard = document.getElementById('dossierCard');
+            if (dossierCard) dossierCard.classList.remove('folder-opened');
+            
+            const tapeLeft = document.getElementById('tapeLeft');
+            if (tapeLeft) tapeLeft.classList.remove('tape-torn-left');
+            
+            const tapeRight = document.getElementById('tapeRight');
+            if (tapeRight) tapeRight.classList.remove('tape-torn-right');
+            
+            const paper = document.getElementById('paper');
+            if (paper) {
+                paper.style.opacity = '0';
+                paper.classList.remove('do-shake');
+            }
+            
+            const skipBtn = document.getElementById('skipBtn');
+            if (skipBtn) skipBtn.style.opacity = '0';
+            
+            const stampClimax = document.getElementById('stampClimax');
+            if (stampClimax) stampClimax.classList.remove('stamp-climax-visible');
+            
+            const rsvpSection = document.getElementById('rsvpSection');
+            if (rsvpSection) rsvpSection.classList.remove('rsvp-visible');
+            
+            const textContainer = document.getElementById('textContainer');
+            if (textContainer) textContainer.innerHTML = "";
+            
+            // Clean active overlay/synthesizer states
+            stopPoliceSirenSynth();
+            document.getElementById('sirenStrobe').classList.remove('active');
+            document.getElementById('wantedOverlay').classList.remove('active');
+            document.getElementById('verdictSheetYes').classList.remove('active');
+        }
+
+        function loadDataFromUrl() {
+            if (window.location.hash) {
+                try {
+                    const hash = window.location.hash.substring(1);
+                    const params = new URLSearchParams(hash);
+                    let dataStr = params.get('data');
+                    if (!dataStr && hash.startsWith('data=')) {
+                        dataStr = hash.substring(5);
+                    }
+                    if (!dataStr) {
+                        dataStr = hash;
+                    }
+                    if (dataStr) {
+                        const decodedBase64 = decodeURIComponent(dataStr).replace(/ /g, '+');
+                        const decoded = decodeURIComponent(escape(atob(decodedBase64)));
+                        return JSON.parse(decoded);
+                    }
+                } catch (e) {
+                    console.error("Dữ liệu băm không hợp lệ", e);
+                }
+            }
+            return null;
+        }
+
+        function renderEditorView() {
+            document.getElementById('editorView').classList.remove('hidden');
+            document.getElementById('dossierView').classList.add('hidden');
+        }
+
+        function renderInvitationView(data) {
+            try {
+                document.getElementById('editorView').classList.add('hidden');
+                document.getElementById('dossierView').classList.remove('hidden');
+
+                // Clear animate-drop first to force the drop animation to trigger freshly
+                const dossierCard = document.getElementById('dossierCard');
+                if (dossierCard) {
+                    dossierCard.classList.remove('animate-drop');
+                }
+
+                // Provide solid fail-safe fallbacks for all data fields to avoid crashes
+                if (!data) data = {};
+                const safeData = {
+                    graduate: data.graduate || "LÊ PHONG VINH",
+                    years: data.years || "4",
+                    studentId: data.studentId || "SV-20220689",
+                    friend: data.friend || "Chiến Hữu Cột Chèo",
+                    address: data.address || "Khắp thế gian",
+                    time: data.time || "08:00 Sáng",
+                    date: data.date || "20/11/2026",
+                    location: data.location || "Hội trường lớn A",
+                    city: data.city || "Thành Phố Hồ Chí Minh",
+                    signDate: data.signDate || "20/05/2026",
+                    p1: data.p1 || "sleeping",
+                    p2: data.p2 || "stressed"
+                };
+
+                // Setup Custom Dynamic Contents safely
+                const coverStampName = document.getElementById('coverStampName');
+                if (coverStampName) {
+                    coverStampName.innerHTML = `${safeData.graduate.toUpperCase()}<span class="sub-text">TÀI LIỆU MẬT - SỐ HIỆU ${safeData.studentId}</span>`;
+                }
+
+                const wantedTargetName = document.getElementById('wantedTargetName');
+                if (wantedTargetName) {
+                    wantedTargetName.innerText = safeData.friend;
+                }
+                
+                // Render default SVGs safely
+                const p1SvgBox = document.getElementById('p1SvgBox');
+                if (p1SvgBox) {
+                    p1SvgBox.innerHTML = SVGs[safeData.p1] || SVGs['sleeping'];
+                }
+                const p1Caption = document.getElementById('p1Caption');
+                if (p1Caption) {
+                    p1Caption.innerText = captions[safeData.p1] || captions['sleeping'];
+                }
+                
+                const p2SvgBox = document.getElementById('p2SvgBox');
+                if (p2SvgBox) {
+                    p2SvgBox.innerHTML = SVGs[safeData.p2] || SVGs['stressed'];
+                }
+                const p2Caption = document.getElementById('p2Caption');
+                if (p2Caption) {
+                    p2Caption.innerText = captions[safeData.p2] || captions['stressed'];
+                }
+
+                // Defensive signature date splitter (handles DD/MM/YYYY and YYYY-MM-DD formats)
+                let signDay = "20", signMonth = "05", signYear = "2026";
+                if (safeData.signDate) {
+                    const parts = safeData.signDate.split(/[\/\-]/);
+                    if (parts.length === 3) {
+                        if (parts[0].length === 4) { // ISO Format: YYYY-MM-DD
+                            signYear = parts[0];
+                            signMonth = parts[1];
+                            signDay = parts[2];
+                        } else { // DMY Format: DD/MM/YYYY
+                            signDay = parts[0];
+                            signMonth = parts[1];
+                            signYear = parts[2];
+                        }
+                    }
+                }
+
+                // Prepare letter dynamic text
+                fullSummonText = `Căn cứ vào:
+* Hiến pháp nước CHXHCN Việt Nam về quyền được học tập và vui chơi giải trí lành mạnh.
+* Quá trình "thụ án" ${safeData.years} năm miệt mài gặm bàn phím tại giảng đường của bị can ${safeData.graduate.toUpperCase()}.
+* Quyết định công nhận tốt nghiệp số ${safeData.studentId} của Hội đồng xét xử (Nhà trường).
+
+Tòa án Gia đình và Bè thân hữu quyết định triệu tập:
+Ông/Bà: ${safeData.friend}
+Địa chỉ thường trú: ${safeData.address}
+
+Đúng vào lúc: ${safeData.time} ngày ${safeData.date}
+Có mặt tại: ${safeData.location}
+
+Nội dung sự việc:
+Tham dự phiên tòa đặc biệt: "Lễ công bố quyền tự do cho Cử nhân ${safeData.graduate.toUpperCase()}". Đây là thời khắc lịch sử đánh dấu sự chấm dứt chuỗi ngày bị "giam cầm" bởi tiểu luận, đồ án và các kỳ thi căng thẳng tột bực.
+
+Nghĩa vụ của người được triệu tập:
+1. Có mặt đúng giờ (trừ trường hợp thiên tai lũ lụt cực đoan, không chấp nhận lý do kẹt xe hoặc ngủ quên).
+2. Trang phục: Chỉnh tề, lịch sự (nghiêm cấm mặc đồ ngủ đi dự lễ).
+3. Chuẩn bị sẵn tinh thần vỗ tay nhiệt tình, check-in và chụp ảnh dìm lưu niệm cùng bị can.
+4. Mang theo quà cáp hoặc hoa tươi làm tang vật chứng minh tình hữu nghị bền vững.
+
+Quyền lợi:
+* Được chứng kiến khoảnh khắc lịch sử khi bị can chính thức được phóng thích ra ngoài xã hội.
+* Được mời tham gia tiệc "hậu thẩm" (liên hoan) ngay sau khi buổi lễ kết thúc.
+
+Nếu Ông/Bà vắng mặt không có lý do chính đáng được Tòa phê chuẩn, chúng tôi sẽ áp dụng biện pháp cưỡng chế: "Giận dỗi và cắt đứt mọi viện trợ tình bạn trong vòng 24 giờ".
+
+Giấy triệu tập này có giá trị thay cho lời mời trân trọng nhất.
+
+${safeData.city}, ngày ${signDay} tháng ${signMonth} năm ${signYear}
+
+CHỦ TỌA PHIÊN TÒA
+(Đã ký và đóng dấu)
+
+${safeData.graduate.toUpperCase()}`;
+
+            } catch (err) {
+                console.error("Lỗi khi kết xuất giao diện thiệp mời:", err);
+            }
+
+            // Trigger dropped landing layout
+            setTimeout(() => {
+                const dossierCard = document.getElementById('dossierCard');
+                if (dossierCard) {
+                    dossierCard.classList.add('animate-drop');
+                }
+                // Play landing thud at the exact moment of impact (600ms total after start)
+                setTimeout(playFolderDropSynth, 500);
+            }, 100);
+        }
+
+        // Helper date converters
+        function formatDateString(str) {
+            if (!str) return "...";
+            const parts = str.split('-');
+            if (parts.length === 3) {
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            return str;
+        }
+
+        // --------------------------------------------------------
+        // ANIMATION & TIMELINE INTERACTION
+        // --------------------------------------------------------
+        function handleCoverTear() {
+            if (isTearTriggered) return;
+            isTearTriggered = true;
+            
+            // Sound of ripping tape
+            playTearSynth();
+            
+            // Tear Tape halves apart
+            document.getElementById('tapeLeft').classList.add('tape-torn-left');
+            document.getElementById('tapeRight').classList.add('tape-torn-right');
+            
+            // Flip open front cover
+            setTimeout(() => {
+                document.getElementById('cover').classList.add('folder-open');
+                document.getElementById('dossierCard').classList.add('folder-opened');
+                
+                // Show Summon Letter and run typewriter
+                setTimeout(() => {
+                    document.getElementById('paper').style.opacity = '1';
+                    document.getElementById('skipBtn').style.opacity = '1';
+                    
+                    startSummonTypewriter();
+                }, 800);
+            }, 600);
+        }
+
+        function startSummonTypewriter() {
+            isTypingInProgress = true;
+            charIndex = 0;
+            document.getElementById('textContainer').innerHTML = "";
+            typeCharacter();
+        }
+
+        function typeCharacter() {
+            if (charIndex < fullSummonText.length) {
+                const char = fullSummonText.charAt(charIndex);
+                document.getElementById('textContainer').innerHTML += char;
+                charIndex++;
+                
+                // Audio tick sounds on typewriter (space bar doesn't make sound for realistic pacing)
+                if (char !== " " && char !== "\n") {
+                    playTypewriterSynth();
+                }
+
+                // Autoscroll down paper to follow dynamic caret
+                const paper = document.getElementById('paper');
+                paper.scrollTop = paper.scrollHeight;
+
+                // Typing speed simulation: randomized to look natural
+                let delay = Math.random() * 25 + 15;
+                if (char === '.' || char === '!' || char === ':') delay = 350; // pause on sentences
+                if (char === '\n') delay = 180; // pause on line breaks
+                
+                typingTimer = setTimeout(typeCharacter, delay);
+            } else {
+                triggerStampClimax();
+            }
+        }
+
+        function skipTypewriter() {
+            if (!isTypingInProgress) return;
+            clearTimeout(typingTimer);
+            
+            // Render full text immediately
+            document.getElementById('textContainer').innerHTML = fullSummonText;
+            document.getElementById('paper').scrollTop = document.getElementById('paper').scrollHeight;
+            triggerStampClimax();
+        }
+
+        // Giant seal stamp slams down
+        function triggerStampClimax() {
+            isTypingInProgress = false;
+            document.getElementById('skipBtn').style.opacity = '0';
+            
+            const paper = document.getElementById('paper');
+            const stamp = document.getElementById('stampClimax');
+            
+            paper.scrollTop = paper.scrollHeight;
+
+            // Play typewriter completion bell DING!
+            playCarriageReturnSynth();
+
+            // Short suspense break
+            setTimeout(() => {
+                // Play heavy slam thud
+                playStampSynth();
+                
+                // Slam stamp
+                stamp.classList.add('stamp-climax-visible');
+                
+                // Camera shake document
+                paper.classList.add('do-shake');
+                
+                // Spawn dust debris
+                const stampRect = stamp.getBoundingClientRect();
+                const paperRect = paper.getBoundingClientRect();
+                const relativeX = stampRect.left - paperRect.left + (stampRect.width / 2);
+                const relativeY = stampRect.top - paperRect.top + (stampRect.height / 2);
+                spawnDust(relativeX, relativeY);
+
+                // Clean camera shake class after completion
+                setTimeout(() => {
+                    paper.classList.remove('do-shake');
+                }, 500);
+
+                // Elevate RSVP panel from bottom
+                setTimeout(() => {
+                    document.getElementById('rsvpSection').classList.add('rsvp-visible');
+                    paper.scrollTop = paper.scrollHeight;
+                }, 600);
+
+            }, 550);
+        }
+
+        // --------------------------------------------------------
+        // POLAROID INTERACTION
+        // --------------------------------------------------------
+        function zoomPolaroid(num) {
+            initAudio(); // Resume audio context if needed
+            
+            // Play camera click and whoosh zoom
+            playCameraClickSynth();
+            
+            const data = activeData || { p1: 'sleeping', p2: 'stressed' };
+            const type = num === 1 ? (data.p1 || 'sleeping') : (data.p2 || 'stressed');
+            
+            document.getElementById('zoomedImgBox').innerHTML = SVGs[type];
+            document.getElementById('zoomedCaption').innerText = captions[type];
+            
+            document.getElementById('polaroidOverlay').classList.add('active');
+        }
+
+        function closeZoom() {
+            // Play zoom close soft whoosh
+            playWhooshSynth();
+            document.getElementById('polaroidOverlay').classList.remove('active');
+        }
+
+        // --------------------------------------------------------
+        // RSVP VERDICT HANDLING
+        // --------------------------------------------------------
+        function submitVerdict(isAttending) {
+            if (isAttending) {
+                // Play triumphant freedom arpeggio chime!
+                playSuccessFanfareSynth();
+                
+                // YES STATE: Success and confetti
+                document.getElementById('verdictSheetYes').classList.add('active');
+                
+                // Confetti explosion
+                confetti({
+                    particleCount: 150,
+                    spread: 85,
+                    origin: { y: 0.6 }
+                });
+                
+                // Repeating spray for VIP excitement
+                let duration = 2.5 * 1000;
+                let end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+                
+            } else {
+                // NO STATE: Police Alarm flashing lights + wanted poster
+                document.getElementById('sirenStrobe').classList.add('active');
+                document.getElementById('wantedOverlay').classList.add('active');
+                
+                // Synthesize police alarm siren in loop
+                startPoliceSirenSynth();
+            }
+        }
+
+        function stopSirenAndCloseWanted() {
+            stopPoliceSirenSynth();
+            document.getElementById('sirenStrobe').classList.remove('active');
+            document.getElementById('wantedOverlay').classList.remove('active');
+        }
+
+        function surrenderToYes() {
+            stopSirenAndCloseWanted();
+            submitVerdict(true);
+        }
+
+        function closeVerdictOverlay() {
+            document.getElementById('verdictSheetYes').classList.remove('active');
+        }
+    </script>
+</body>
+</html>
