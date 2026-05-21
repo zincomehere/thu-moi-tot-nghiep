@@ -254,46 +254,6 @@
             object-fit: contain;
         }
 
-        .photo-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .btn-upload-photo {
-            width: 100%;
-            margin-top: 6px;
-            background: #a32a2a;
-            color: #f7ede2;
-            border: 1px solid #c23838;
-            padding: 6px 10px;
-            font-family: 'Special Elite', monospace;
-            font-size: 11px;
-            border-radius: 3px;
-            cursor: pointer;
-            text-align: center;
-            letter-spacing: 0.5px;
-            transition: all 0.2s;
-        }
-
-        .btn-upload-photo:hover {
-            background: #b93333;
-            transform: translateY(-1px);
-        }
-
-        .photo-upload-input {
-            display: none;
-        }
-
-        .photo-source-label {
-            font-size: 9px;
-            color: #10b981;
-            text-align: center;
-            margin-top: 4px;
-            font-weight: bold;
-            letter-spacing: 0.5px;
-        }
-
         .action-area {
             grid-column: 1 / -1;
             text-align: center;
@@ -1439,9 +1399,6 @@
                                     <option value="stressed">Cày deadline 3h sáng điên cuồng</option>
                                 </select>
                                 <div id="p1Preview" class="photo-preview"></div>
-                                <input type="file" id="p1Upload" class="photo-upload-input" accept="image/*" onchange="handlePhotoUpload(1, this)">
-                                <button type="button" class="btn-upload-photo" onclick="document.getElementById('p1Upload').click()">📷 Tải ảnh tùy ý</button>
-                                <div id="p1SourceLabel" class="photo-source-label"></div>
                             </div>
                             <div class="photo-box">
                                 <label style="font-size:10px; margin-bottom:4px;">Tang Vật #2</label>
@@ -1450,9 +1407,6 @@
                                     <option value="sleeping">Bị can gục ngã tại phòng máy</option>
                                 </select>
                                 <div id="p2Preview" class="photo-preview"></div>
-                                <input type="file" id="p2Upload" class="photo-upload-input" accept="image/*" onchange="handlePhotoUpload(2, this)">
-                                <button type="button" class="btn-upload-photo" onclick="document.getElementById('p2Upload').click()">📷 Tải ảnh tùy ý</button>
-                                <div id="p2SourceLabel" class="photo-source-label"></div>
                             </div>
                         </div>
                     </div>
@@ -1556,7 +1510,7 @@
                 <div id="cover" class="folder-cover" onclick="handleCoverTear()">
                     <div class="cover-badge">
                         <h1>HỒ SƠ BỊ CAN</h1>
-                        <p>TÒA ÁN GIA ĐÌNH & BẠN THÂN HỮU</p>
+                        <p>TÒA ÁN GIA ĐÌNH & BÈ THÂN HỮU</p>
                     </div>
 
                     <div id="coverStampName" class="red-stamp-cover">
@@ -1621,11 +1575,7 @@
         </div>
     </div>
 
-    <!-- Toggle pill for checking modes easily -->
-    <div id="viewTogglePill" class="view-toggle-pill hidden" onclick="toggleBetweenModes()">
-        <svg class="sound-icon" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
-        Chế độ Biên soạn
-    </div>
+   
 
 
     <!-- ========================================================
@@ -1696,11 +1646,6 @@
         let charIndex = 0;
         let fullSummonText = "";
         let isTypingInProgress = false;
-        let isPreviewMode = false; // Only true when creator clicks "Xem thử ngay"
-        
-        // Custom uploaded photo base64 data
-        let customPhoto1 = null; // base64 data URL or null
-        let customPhoto2 = null;
         
         // Dynamic Dust particle system variables
         let dustCanvas, dustCtx;
@@ -2160,9 +2105,8 @@
             const data = loadDataFromUrl();
             if (data) {
                 activeData = data;
-                isPreviewMode = false; // Recipient opening link - NOT preview mode
                 renderInvitationView(data);
-                // Do NOT show toggle pill for recipients
+                document.getElementById('viewTogglePill').classList.remove('hidden');
             } else {
                 renderEditorView();
             }
@@ -2192,50 +2136,6 @@
             const type = document.getElementById(`p${num}Type`).value;
             const previewDiv = document.getElementById(`p${num}Preview`);
             previewDiv.innerHTML = SVGs[type];
-            // Clear custom photo when user switches back to preset
-            if (num === 1) customPhoto1 = null;
-            if (num === 2) customPhoto2 = null;
-            const label = document.getElementById(`p${num}SourceLabel`);
-            if (label) label.innerText = '';
-        }
-
-        // Handle custom photo upload with resize compression
-        function handlePhotoUpload(num, input) {
-            const file = input.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    // Resize to max 400px on longest side for URL-friendly base64
-                    const MAX = 400;
-                    let w = img.width, h = img.height;
-                    if (w > h) { if (w > MAX) { h = Math.round(h * MAX / w); w = MAX; } }
-                    else { if (h > MAX) { w = Math.round(w * MAX / h); h = MAX; } }
-                    
-                    const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, w, h);
-                    
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.6);
-                    
-                    // Store custom photo
-                    if (num === 1) customPhoto1 = dataUrl;
-                    if (num === 2) customPhoto2 = dataUrl;
-                    
-                    // Show preview
-                    const previewDiv = document.getElementById(`p${num}Preview`);
-                    previewDiv.innerHTML = `<img src="${dataUrl}" alt="Tang vật #${num}">`;
-                    
-                    const label = document.getElementById(`p${num}SourceLabel`);
-                    if (label) label.innerText = '✓ Ảnh tùy chỉnh đã tải';
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
         }
 
         // Encode JSON fields to Base64 safe hash parameters
@@ -2256,10 +2156,8 @@
                 location: document.getElementById('summonLoc').value,
                 city: document.getElementById('signCity').value,
                 signDate: formatDateString(rawSignDate),
-                p1: customPhoto1 || document.getElementById('p1Type').value,
-                p2: customPhoto2 || document.getElementById('p2Type').value,
-                p1caption: customPhoto1 ? 'Tang vật #1: Ảnh bị can thu giữ tại hiện trường' : null,
-                p2caption: customPhoto2 ? 'Tang vật #2: Ảnh bằng chứng thu thập được' : null
+                p1: document.getElementById('p1Type').value,
+                p2: document.getElementById('p2Type').value
             };
 
             const jsonStr = JSON.stringify(data);
@@ -2292,7 +2190,6 @@
             const data = loadDataFromUrl();
             if (data) {
                 activeData = data;
-                isPreviewMode = true; // Creator previewing - show toggle pill
                 renderInvitationView(data);
                 document.getElementById('viewTogglePill').classList.remove('hidden');
             }
@@ -2416,31 +2313,23 @@
                     wantedTargetName.innerText = safeData.friend;
                 }
                 
-                // Render Polaroid images: support both custom base64 images and preset SVGs
+                // Render default SVGs safely
                 const p1SvgBox = document.getElementById('p1SvgBox');
                 if (p1SvgBox) {
-                    if (safeData.p1.startsWith('data:')) {
-                        p1SvgBox.innerHTML = `<img src="${safeData.p1}" alt="Tang vật #1" style="width:100%;height:100%;object-fit:cover;">`;
-                    } else {
-                        p1SvgBox.innerHTML = SVGs[safeData.p1] || SVGs['sleeping'];
-                    }
+                    p1SvgBox.innerHTML = SVGs[safeData.p1] || SVGs['sleeping'];
                 }
                 const p1Caption = document.getElementById('p1Caption');
                 if (p1Caption) {
-                    p1Caption.innerText = safeData.p1caption || captions[safeData.p1] || 'Tang vật #1: Ảnh bị can thu giữ';
+                    p1Caption.innerText = captions[safeData.p1] || captions['sleeping'];
                 }
                 
                 const p2SvgBox = document.getElementById('p2SvgBox');
                 if (p2SvgBox) {
-                    if (safeData.p2.startsWith('data:')) {
-                        p2SvgBox.innerHTML = `<img src="${safeData.p2}" alt="Tang vật #2" style="width:100%;height:100%;object-fit:cover;">`;
-                    } else {
-                        p2SvgBox.innerHTML = SVGs[safeData.p2] || SVGs['stressed'];
-                    }
+                    p2SvgBox.innerHTML = SVGs[safeData.p2] || SVGs['stressed'];
                 }
                 const p2Caption = document.getElementById('p2Caption');
                 if (p2Caption) {
-                    p2Caption.innerText = safeData.p2caption || captions[safeData.p2] || 'Tang vật #2: Bằng chứng thu thập được';
+                    p2Caption.innerText = captions[safeData.p2] || captions['stressed'];
                 }
 
                 // Defensive signature date splitter (handles DD/MM/YYYY and YYYY-MM-DD formats)
@@ -2651,15 +2540,8 @@ ${safeData.graduate.toUpperCase()}`;
             const data = activeData || { p1: 'sleeping', p2: 'stressed' };
             const type = num === 1 ? (data.p1 || 'sleeping') : (data.p2 || 'stressed');
             
-            if (type.startsWith('data:')) {
-                document.getElementById('zoomedImgBox').innerHTML = `<img src="${type}" alt="Tang vật" style="width:100%;height:100%;object-fit:cover;">`;
-                document.getElementById('zoomedCaption').innerText = num === 1 
-                    ? (data.p1caption || 'Tang vật #1: Ảnh bị can thu giữ tại hiện trường')
-                    : (data.p2caption || 'Tang vật #2: Ảnh bằng chứng thu thập được');
-            } else {
-                document.getElementById('zoomedImgBox').innerHTML = SVGs[type];
-                document.getElementById('zoomedCaption').innerText = captions[type];
-            }
+            document.getElementById('zoomedImgBox').innerHTML = SVGs[type];
+            document.getElementById('zoomedCaption').innerText = captions[type];
             
             document.getElementById('polaroidOverlay').classList.add('active');
         }
